@@ -1,0 +1,169 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Checkout | Sathish Frames Trichy{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+    <h1 class="fw-bold serif-font text-white mb-4"><i class="fa-solid fa-credit-card text-warning me-2"></i> Checkout</h1>
+
+    <form action="{% url 'place_order' %}" method="POST" id="checkoutForm">
+        {% csrf_token %}
+        <div class="row g-4">
+            <!-- Customer Delivery Details -->
+            <div class="col-lg-7">
+                <div class="studio-panel p-4 mb-4">
+                    <h5 class="fw-bold text-warning mb-3 pb-2 border-bottom border-secondary">
+                        <i class="fa-solid fa-location-dot me-2"></i> Delivery Address (Tiruchirappalli & Tamil Nadu)
+                    </h5>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-slate-300 small">Full Name *</label>
+                            <input type="text" name="full_name" class="form-control bg-dark text-white border-secondary" required placeholder="e.g. Kamalesh M.">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-slate-300 small">Mobile Phone Number *</label>
+                            <input type="tel" name="phone" class="form-control bg-dark text-white border-secondary" required placeholder="e.g. 98765 43210">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label text-slate-300 small">Email Address *</label>
+                            <input type="email" name="email" class="form-control bg-dark text-white border-secondary" required placeholder="e.g. kamalesh@gmail.com">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label text-slate-300 small">Door / Street Address *</label>
+                            <textarea name="address" class="form-control bg-dark text-white border-secondary" rows="3" required placeholder="e.g. No. 12, 1st Cross Street, Thillai Nagar"></textarea>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label text-slate-300 small">City</label>
+                            <input type="text" name="city" class="form-control bg-dark text-white border-secondary" value="Tiruchirappalli (Trichy)" readonly>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-slate-300 small">State</label>
+                            <input type="text" name="state" class="form-control bg-dark text-white border-secondary" value="Tamil Nadu" readonly>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label text-slate-300 small">Pincode *</label>
+                            <input type="text" name="pincode" class="form-control bg-dark text-white border-secondary" required placeholder="620018">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Method Selector -->
+                <div class="studio-panel p-4">
+                    <h5 class="fw-bold text-warning mb-3 pb-2 border-bottom border-secondary">
+                        <i class="fa-solid fa-wallet me-2"></i> Payment Gateway
+                    </h5>
+
+                    <div class="d-flex flex-column gap-3 mb-4">
+                        <!-- UPI Option -->
+                        <div class="form-check p-3 bg-dark rounded-3 border border-warning">
+                            <input class="form-check-input bg-dark border-secondary ms-1" type="radio" name="payment_method" id="pay_upi" value="UPI" checked>
+                            <label class="form-check-label text-white fw-bold ms-2 w-100 d-flex justify-content-between align-items-center" for="pay_upi">
+                                <div>
+                                    <i class="fa-solid fa-qrcode text-warning me-2"></i> Instant UPI Payment (Google Pay / PhonePe / Paytm)
+                                    <div class="text-muted fw-normal small">Scan QR code or enter UPI ID for instant 100% secure confirmation.</div>
+                                </div>
+                                <span class="badge bg-warning text-dark font-monospace">RECOMMENDED</span>
+                            </label>
+                        </div>
+
+                        <!-- Razorpay Option -->
+                        <div class="form-check p-3 bg-dark rounded-3 border border-secondary">
+                            <input class="form-check-input bg-dark border-secondary ms-1" type="radio" name="payment_method" id="pay_razorpay" value="RAZORPAY">
+                            <label class="form-check-label text-white fw-bold ms-2 w-100" for="pay_razorpay">
+                                <i class="fa-solid fa-credit-card text-info me-2"></i> Credit Card / Debit Card / Net Banking (Razorpay Gateway)
+                                <div class="text-muted fw-normal small">Pay safely using Visa, Mastercard, RuPay, or Internet Banking.</div>
+                            </label>
+                        </div>
+
+                        <!-- Cash on Delivery -->
+                        <div class="form-check p-3 bg-dark rounded-3 border border-secondary">
+                            <input class="form-check-input bg-dark border-secondary ms-1" type="radio" name="payment_method" id="pay_cod" value="COD">
+                            <label class="form-check-label text-white fw-bold ms-2 w-100" for="pay_cod">
+                                <i class="fa-solid fa-hand-holding-dollar text-success me-2"></i> Cash on Delivery (COD)
+                                <div class="text-muted fw-normal small">Pay cash when ST Courier delivers the frame to your doorstep.</div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- UPI Simulator QR -->
+                    <div id="upiQRBox" class="p-3 bg-dark rounded text-center border border-warning">
+                        <h6 class="text-warning fw-bold mb-2">Scan & Pay via Any UPI App</h6>
+                        <div class="d-inline-block p-2 bg-white rounded my-2">
+                            <!-- Simulated UPI QR Code -->
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=upi://pay?pa=sathishframestrichy@upi%26pn=SathishFrames%26am={{ total }}%26cu=INR" alt="UPI QR Code" style="width: 160px; height: 160px;">
+                        </div>
+                        <div class="text-white small font-monospace">UPI ID: <span class="text-warning fw-bold">sathishframestrichy@upi</span></div>
+                        <div class="text-muted" style="font-size: 0.75rem;">Amount to Pay: ₹{{ total|floatformat:2 }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Summary Sidebar -->
+            <div class="col-lg-5">
+                <div class="studio-panel p-4 sticky-top" style="top: 90px;">
+                    <h5 class="fw-bold serif-font text-white mb-3 pb-2 border-bottom border-secondary">Order Summary</h5>
+
+                    <div class="mb-4">
+                        {% for item in cart %}
+                        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary">
+                            <div class="d-flex align-items-center gap-3">
+                                <img src="{{ item.image_url }}" alt="{{ item.name }}" class="rounded border border-secondary" style="width: 50px; height: 60px; object-fit: cover;">
+                                <div>
+                                    <div class="fw-bold text-white small">{{ item.name }}</div>
+                                    <div class="text-muted" style="font-size: 0.75rem;">{{ item.size }} | {{ item.material }}</div>
+                                </div>
+                            </div>
+                            <span class="fw-bold text-warning font-monospace small">₹{{ item.price|floatformat:0 }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="d-flex justify-content-between text-slate-300 small mb-2">
+                        <span>Subtotal:</span>
+                        <span class="text-white">₹{{ subtotal|floatformat:2 }}</span>
+                    </div>
+
+                    {% if discount > 0 %}
+                    <div class="d-flex justify-content-between text-slate-300 small mb-2">
+                        <span>Discount:</span>
+                        <span class="text-success">-₹{{ discount|floatformat:2 }}</span>
+                    </div>
+                    {% endif %}
+
+                    <div class="d-flex justify-content-between text-slate-300 small mb-3">
+                        <span>Shipping Fee:</span>
+                        <span class="text-white">₹{{ shipping|floatformat:2 }}</span>
+                    </div>
+
+                    <hr class="border-secondary my-3">
+
+                    <div class="d-flex justify-content-between align-items-baseline mb-4">
+                        <span class="fw-bold text-white fs-5">Final Total:</span>
+                        <span class="display-6 fw-bold text-warning font-monospace">₹{{ total|floatformat:2 }}</span>
+                    </div>
+
+                    <button type="submit" class="btn btn-sf-gold btn-lg w-100 py-3">
+                        <i class="fa-solid fa-circle-check me-2"></i> Confirm & Place Order Now
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.querySelectorAll('input[name="payment_method"]').forEach(elem => {
+        elem.addEventListener('change', function() {
+            const upiBox = document.getElementById('upiQRBox');
+            if (this.value === 'UPI') {
+                upiBox.style.display = 'block';
+            } else {
+                upiBox.style.display = 'none';
+            }
+        });
+    });
+</script>
+{% endblock %}

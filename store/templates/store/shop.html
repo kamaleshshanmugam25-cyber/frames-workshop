@@ -1,0 +1,130 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Shop Custom Photo Frames | Sathish Frames Trichy{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-3 border-bottom border-secondary">
+        <div>
+            <h1 class="fw-bold serif-font text-white mb-1">Browse Photo Frames</h1>
+            <p class="text-muted small mb-0">Select a frame style or click <span class="text-warning font-monospace">Customize</span> to upload your own photograph.</p>
+        </div>
+        <div class="mt-3 mt-md-0 d-flex gap-2">
+            <a href="{% url 'customize' %}" class="btn btn-sf-gold btn-sm px-3">
+                <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Customizer Studio
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Sidebar Filters -->
+        <div class="col-lg-3">
+            <div class="p-3 bg-dark rounded-4 border border-secondary sticky-top" style="top: 90px;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold text-white mb-0"><i class="fa-solid fa-filter text-warning me-2"></i> Filters</h5>
+                    <a href="{% url 'shop' %}" class="text-warning small text-decoration-none">Reset</a>
+                </div>
+
+                <form action="{% url 'shop' %}" method="GET">
+                    {% if search_query %}
+                    <input type="hidden" name="q" value="{{ search_query }}">
+                    {% endif %}
+
+                    <!-- Categories Filter -->
+                    <div class="mb-4">
+                        <label class="form-label text-warning small fw-bold text-uppercase">Categories</label>
+                        <div class="nav flex-column nav-pills gap-1">
+                            <a href="{% url 'shop' %}" class="nav-link py-1 px-2 small {% if not selected_category %}bg-warning text-dark fw-bold{% else %}text-slate-300{% endif %}">
+                                All Categories
+                            </a>
+                            {% for cat in categories %}
+                            <a href="{% url 'shop' %}?category={{ cat.slug }}" class="nav-link py-1 px-2 small {% if selected_category == cat.slug %}bg-warning text-dark fw-bold{% else %}text-slate-300{% endif %}">
+                                {{ cat.name }}
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Material Filter -->
+                    <div class="mb-4">
+                        <label class="form-label text-warning small fw-bold text-uppercase">Frame Material</label>
+                        {% for mat in materials %}
+                        <div class="form-check text-slate-300 small mb-1">
+                            <input class="form-check-input bg-dark border-secondary" type="radio" name="material" value="{{ mat.id }}" id="mat_{{ mat.id }}" onchange="this.form.submit()">
+                            <label class="form-check-label" for="mat_{{ mat.id }}">
+                                {{ mat.name }}
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Sorting -->
+                    <div class="mb-4">
+                        <label class="form-label text-warning small fw-bold text-uppercase">Sort By</label>
+                        <select name="sort" class="form-select form-select-sm bg-dark text-white border-secondary" onchange="this.form.submit()">
+                            <option value="popular" {% if sort_by == 'popular' %}selected{% endif %}>Most Popular</option>
+                            <option value="price_low" {% if sort_by == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+                            <option value="price_high" {% if sort_by == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+                            <option value="rating" {% if sort_by == 'rating' %}selected{% endif %}>Highest Rated</option>
+                            <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Newest Arrival</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-sf-outline btn-sm w-100">Apply Filters</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Product Grid -->
+        <div class="col-lg-9">
+            {% if products %}
+            <div class="row g-4">
+                {% for prod in products %}
+                <div class="col-md-6 col-xl-4">
+                    <div class="sf-card h-100 d-flex flex-column">
+                        <div class="position-relative overflow-hidden" style="height: 220px;">
+                            <img src="{{ prod.image_url }}" alt="{{ prod.name }}" class="img-fluid w-100 h-100" style="object-fit: cover;">
+                            <span class="position-absolute top-0 end-0 bg-warning text-dark fw-bold small px-2 py-1 m-2 rounded">
+                                <i class="fa-solid fa-star"></i> {{ prod.rating }}
+                            </span>
+                            {% if prod.discount_price %}
+                            <span class="position-absolute top-0 start-0 bg-danger text-white fw-bold small px-2 py-1 m-2 rounded">
+                                SALE
+                            </span>
+                            {% endif %}
+                        </div>
+                        <div class="p-3 d-flex flex-column flex-grow-1">
+                            <span class="text-muted small mb-1">{{ prod.category.name }}</span>
+                            <h6 class="fw-bold text-white mb-2">{{ prod.name }}</h6>
+                            <div class="d-flex align-items-baseline gap-2 mb-3">
+                                <span class="fw-bold text-warning fs-5">₹{{ prod.current_price|floatformat:0 }}</span>
+                                {% if prod.discount_price %}
+                                <span class="text-muted text-decoration-line-through small">₹{{ prod.price|floatformat:0 }}</span>
+                                {% endif %}
+                            </div>
+                            <div class="mt-auto d-grid gap-2">
+                                <a href="{% url 'customize_product' prod.id %}" class="btn btn-sf-gold btn-sm">
+                                    <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Customize
+                                </a>
+                                <a href="{% url 'product_detail' prod.slug %}" class="btn btn-sf-outline btn-sm">
+                                    View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-5 bg-dark rounded-4 border border-secondary">
+                <i class="fa-solid fa-box-open display-4 text-muted mb-3"></i>
+                <h4 class="fw-bold text-white">No frame products found</h4>
+                <p class="text-muted small">Try clearing your search query or adjusting your filters.</p>
+                <a href="{% url 'shop' %}" class="btn btn-sf-gold btn-sm mt-2">Reset Filters</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

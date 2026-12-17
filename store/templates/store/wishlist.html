@@ -1,0 +1,60 @@
+{% extends 'store/base.html' %}
+
+{% block title %}My Wishlist | Frzee - Sathish Frames Trichy{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <span class="frzee-badge mb-1"><i class="fa-solid fa-heart me-1 text-danger"></i> Saved Favorites</span>
+            <h1 class="fw-bold serif-font mb-0" style="color: var(--frzee-primary);">My Wishlist</h1>
+        </div>
+        <a href="{% url 'shop' %}" class="btn btn-frzee-outline btn-sm">
+            <i class="fa-solid fa-store me-1"></i> Browse Catalog
+        </a>
+    </div>
+
+    {% if wishlist_items %}
+    <div class="row g-4">
+        {% for item in wishlist_items %}
+        <div class="col-md-6 col-lg-3">
+            <div class="frzee-card h-100 d-flex flex-column position-relative">
+                <button type="button" class="wishlist-btn active" onclick="toggleWishlist({{ item.product.id }}, this); setTimeout(() => window.location.reload(), 400);">
+                    <i class="fa-solid fa-heart"></i>
+                </button>
+                <div class="position-relative overflow-hidden" style="height: 220px;">
+                    <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}" class="img-fluid w-100 h-100" style="object-fit: cover;">
+                </div>
+                <div class="p-3 d-flex flex-column flex-grow-1">
+                    <span class="text-muted small mb-1">{{ item.product.category.name }}</span>
+                    <h6 class="fw-bold mb-2">{{ item.product.name }}</h6>
+                    <div class="d-flex align-items-baseline gap-2 mb-3">
+                        <span class="fw-bold fs-5" style="color: var(--frzee-primary);">₹{{ item.product.current_price|floatformat:0 }}</span>
+                        {% if item.product.discount_price %}
+                        <span class="text-muted text-decoration-line-through small">₹{{ item.product.price|floatformat:0 }}</span>
+                        <span class="badge bg-danger small">{{ item.product.discount_percent }}% OFF</span>
+                        {% endif %}
+                    </div>
+                    <div class="mt-auto d-grid gap-2">
+                        <a href="{% url 'customize_product' item.product.id %}" class="btn btn-frzee-gold btn-sm">
+                            <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Customize
+                        </a>
+                        <a href="{% url 'product_detail' item.product.slug %}" class="btn btn-frzee-outline btn-sm">
+                            View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5 bg-white rounded-4 border shadow-sm my-4">
+        <i class="fa-regular fa-heart display-3 text-muted mb-3"></i>
+        <h3 class="fw-bold" style="color: var(--frzee-primary);">Your Wishlist is Empty</h3>
+        <p class="text-muted small mb-4">Save your favorite photo frames by clicking the heart icon on product cards.</p>
+        <a href="{% url 'shop' %}" class="btn btn-frzee-primary px-4 py-2">Explore Frames Catalog</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

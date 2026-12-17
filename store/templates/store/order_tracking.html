@@ -1,0 +1,153 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Track Order Status | Sathish Frames Trichy{% endblock %}
+
+{% block extra_head %}
+<style>
+    .timeline-step {
+        position: relative;
+        padding-left: 35px;
+        margin-bottom: 24px;
+    }
+    .timeline-step::before {
+        content: '';
+        position: absolute;
+        left: 11px;
+        top: 24px;
+        bottom: -24px;
+        width: 3px;
+        background: #334155;
+    }
+    .timeline-step:last-child::before {
+        display: none;
+    }
+    .step-icon {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 25px;
+        height: 25px;
+        border-radius: 50%;
+        background: #1e293b;
+        border: 3px solid #64748b;
+    }
+    .timeline-step.completed .step-icon {
+        background: #10b981;
+        border-color: #059669;
+    }
+    .timeline-step.active .step-icon {
+        background: #d97706;
+        border-color: #fbbf24;
+        box-shadow: 0 0 12px rgba(251, 191, 36, 0.8);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+    <div class="text-center max-w-700 mx-auto mb-5">
+        <span class="sf-badge mb-2"><i class="fa-solid fa-truck-fast me-1"></i> Live Production & Shipping Tracking</span>
+        <h1 class="fw-bold serif-font text-white">Track Your Frame Order</h1>
+        <p class="text-muted small">Enter your Order ID (e.g. SFT1001) or Mobile Number to view live production status.</p>
+
+        <!-- Search Form -->
+        <form action="{% url 'order_tracking' %}" method="GET" class="mt-4">
+            <div class="input-group input-group-lg max-w-500 mx-auto">
+                <input type="text" name="order" class="form-control bg-dark text-white border-secondary font-monospace" placeholder="Enter SFT1001 or Phone..." value="{{ order_query|default:'' }}" required>
+                <button class="btn btn-sf-gold px-4" type="submit"><i class="fa-solid fa-magnifying-glass me-1"></i> Track</button>
+            </div>
+        </form>
+    </div>
+
+    {% if order %}
+    <div class="row g-4">
+        <!-- Order Specs -->
+        <div class="col-lg-5">
+            <div class="studio-panel p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary">
+                    <div>
+                        <span class="text-muted small">Order Number:</span>
+                        <div class="fw-bold text-warning font-monospace fs-5">#{{ order.order_number }}</div>
+                    </div>
+                    <span class="badge bg-warning text-dark">{{ order.order_status }}</span>
+                </div>
+
+                <div class="mb-3 small">
+                    <span class="text-slate-400 d-block">Customer:</span>
+                    <span class="fw-bold text-white">{{ order.full_name }} ({{ order.phone }})</span>
+                </div>
+
+                <div class="mb-3 small">
+                    <span class="text-slate-400 d-block">Delivery Address:</span>
+                    <span class="text-white">{{ order.address }}, {{ order.city }} - {{ order.pincode }}</span>
+                </div>
+
+                <div class="mb-3 small">
+                    <span class="text-slate-400 d-block">Courier Partner:</span>
+                    <span class="fw-bold text-info"><i class="fa-solid fa-truck me-1"></i> {{ order.courier_partner }}</span>
+                </div>
+
+                {% if order.tracking_number %}
+                <div class="mb-3 small">
+                    <span class="text-slate-400 d-block">Tracking Number:</span>
+                    <span class="fw-bold text-warning font-monospace">{{ order.tracking_number }}</span>
+                </div>
+                {% endif %}
+
+                <hr class="border-secondary my-3">
+
+                <h6 class="fw-bold text-white mb-3">Items in Order</h6>
+                {% for item in order.items.all %}
+                <div class="d-flex align-items-center gap-3 mb-2">
+                    <div class="bg-dark rounded p-2 text-warning fw-bold border border-secondary" style="font-size: 0.8rem;">
+                        {{ item.quantity }}x
+                    </div>
+                    <div>
+                        <div class="fw-bold text-white small">{{ item.product_name }}</div>
+                        <div class="text-muted" style="font-size: 0.75rem;">{{ item.frame_size }} | {{ item.frame_material }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Visual Step Progress Timeline -->
+        <div class="col-lg-7">
+            <div class="studio-panel p-4">
+                <h5 class="fw-bold serif-font text-white mb-4 pb-2 border-bottom border-secondary">Production & Delivery Timeline</h5>
+
+                <div class="ps-2 py-2">
+                    {% for st in statuses %}
+                    {% if st == order.order_status %}
+                        <div class="timeline-step active">
+                            <div class="step-icon"></div>
+                            <h6 class="fw-bold text-warning mb-1">{{ st }} <span class="badge bg-warning text-dark ms-2 small">CURRENT STAGE</span></h6>
+                            <p class="text-slate-300 small mb-0">Your frame is currently undergoing {{ st|lower }} stage at our Sathish Frames Trichy workshop.</p>
+                        </div>
+                    {% elif forloop.counter <= 4 %}
+                        <div class="timeline-step completed">
+                            <div class="step-icon"></div>
+                            <h6 class="fw-bold text-white mb-1">{{ st }} <i class="fa-solid fa-check text-success ms-1"></i></h6>
+                            <p class="text-muted small mb-0">Completed</p>
+                        </div>
+                    {% else %}
+                        <div class="timeline-step">
+                            <div class="step-icon"></div>
+                            <h6 class="fw-bold text-slate-400 mb-1">{{ st }}</h6>
+                            <p class="text-muted small mb-0">Pending</p>
+                        </div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% elif order_query %}
+    <div class="text-center py-5 studio-panel">
+        <i class="fa-solid fa-magnifying-glass display-4 text-warning mb-3"></i>
+        <h4 class="fw-bold text-white">No Order Found matching "{{ order_query }}"</h4>
+        <p class="text-muted small">Please verify your order number (e.g. SFT1001) or contact our store support.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

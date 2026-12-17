@@ -1,0 +1,226 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Frzee | Turn Your Favorite Moments Into Memories{% endblock %}
+
+{% block content %}
+
+<!-- Hero Banner Section -->
+<section class="py-5 text-dark position-relative overflow-hidden" style="background: linear-gradient(135deg, #FFF9F4 0%, #F6E1E6 100%);">
+    <div class="container py-4 py-lg-5">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+                <span class="frzee-badge mb-3 d-inline-block text-uppercase fw-bold">
+                    <i class="fa-solid fa-sparkles me-1 text-warning"></i> Freeze Your Memories
+                </span>
+                <h1 class="display-3 fw-bold serif-font mb-4 lh-tight" style="color: var(--frzee-primary);">
+                    Turn Your Favorite Moments Into <span class="text-decoration-underline" style="text-decoration-color: var(--frzee-gold) !important;">Memories</span>.
+                </h1>
+                <p class="lead text-secondary mb-4" style="font-size: 1.2rem; max-width: 620px;">
+                    Create beautiful personalized photo frames using your favorite photographs. Handcrafted teakwood, crystal acrylic, backlit LED, and custom song frames.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="{% url 'customize' %}" class="btn btn-frzee-primary btn-lg px-4 py-3 fs-6">
+                        <i class="fa-solid fa-wand-magic-sparkles me-2"></i> Create Your Frame
+                    </a>
+                    <a href="{% url 'shop' %}" class="btn btn-frzee-gold btn-lg px-4 py-3 fs-6">
+                        <i class="fa-solid fa-border-all me-2"></i> Explore Frames Catalog
+                    </a>
+                </div>
+
+                <div class="d-flex align-items-center gap-4 mt-5 pt-3 border-top text-muted small">
+                    <div><i class="fa-solid fa-circle-check text-success me-1"></i> Premium Materials</div>
+                    <div><i class="fa-solid fa-circle-check text-success me-1"></i> Live 3D Preview</div>
+                    <div><i class="fa-solid fa-circle-check text-success me-1"></i> Fast Trichy Delivery</div>
+                </div>
+            </div>
+
+            <!-- Hero Image Preview -->
+            <div class="col-lg-5">
+                <div class="position-relative">
+                    <div class="frzee-card p-3 shadow-lg" style="border: 2px solid var(--frzee-gold);">
+                        <div class="position-relative rounded overflow-hidden" style="border: 16px solid #7B1E3A; box-shadow: inset 0 0 15px rgba(0,0,0,0.5);">
+                            <img src="https://images.unsplash.com/photo-1518199266791-5375a83190b7?w=800&auto=format&fit=crop&q=80" alt="Couple Memory Frame" class="img-fluid w-100" style="height: 330px; object-fit: cover;">
+                            <div class="position-absolute bottom-0 start-0 end-0 bg-dark bg-opacity-75 text-center text-warning fw-bold py-2 serif-font">
+                                "Kamalesh ❤️ Forever Together"
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-3 px-2">
+                            <div>
+                                <span class="fw-bold text-dark small d-block">Couple Memory Frame</span>
+                                <span class="text-muted" style="font-size: 0.75rem;">Size: 12 × 18 inch | Material: Teakwood</span>
+                            </div>
+                            <span class="badge bg-danger fs-6 font-monospace">₹599 <del class="fw-normal text-light ms-1">₹799</del></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Shop by Occasion Section -->
+<section class="py-5">
+    <div class="container py-3">
+        <div class="text-center mb-5">
+            <span class="frzee-badge mb-2 text-uppercase">Gifts For Every Moment</span>
+            <h2 class="fw-bold serif-font display-6" style="color: var(--frzee-primary);">Shop By Occasion</h2>
+            <p class="text-muted">Find the perfect personalized photo gift for your loved ones.</p>
+        </div>
+
+        <div class="row g-4">
+            {% for occ in occasions %}
+            <div class="col-6 col-md-4 col-lg-2-4">
+                <a href="{% url 'shop' %}?occasion={{ occ.slug }}" class="text-decoration-none">
+                    <div class="frzee-card text-center p-3 h-100">
+                        <div class="rounded-circle overflow-hidden mx-auto mb-3" style="width: 110px; height: 110px; border: 3px solid var(--frzee-gold);">
+                            <img src="{{ occ.image_url }}" alt="{{ occ.name }}" class="w-100 h-100" style="object-fit: cover; transition: transform 0.4s ease;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
+                        </div>
+                        <h6 class="fw-bold text-dark mb-1">{{ occ.name }}</h6>
+                        <span class="text-muted small">View Frames <i class="fa-solid fa-chevron-right text-danger ms-1" style="font-size: 0.7rem;"></i></span>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="py-5 bg-white border-top border-bottom">
+    <div class="container py-3">
+        <div class="text-center mb-5">
+            <span class="frzee-badge mb-2 text-uppercase">Simple 4-Step Process</span>
+            <h2 class="fw-bold serif-font display-6" style="color: var(--frzee-primary);">How Frzee Works</h2>
+        </div>
+
+        <div class="row g-4 text-center">
+            <div class="col-md-3">
+                <div class="p-4 rounded-4 bg-light border h-100">
+                    <i class="fa-solid fa-border-all text-danger display-5 mb-3"></i>
+                    <h6 class="fw-bold">01. Select Frame</h6>
+                    <p class="text-muted small mb-0">Choose material, layout style, and size.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-4 rounded-4 bg-light border h-100">
+                    <i class="fa-solid fa-cloud-arrow-up text-warning display-5 mb-3"></i>
+                    <h6 class="fw-bold">02. Upload Photo</h6>
+                    <p class="text-muted small mb-0">Select high-res image from your phone.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-4 rounded-4 bg-light border h-100">
+                    <i class="fa-solid fa-wand-magic-sparkles text-info display-5 mb-3"></i>
+                    <h6 class="fw-bold">03. Customize & Preview</h6>
+                    <p class="text-muted small mb-0">Add custom text, quotes, and live 3D preview.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-4 rounded-4 bg-light border h-100">
+                    <i class="fa-solid fa-truck-ramp-box text-success display-5 mb-3"></i>
+                    <h6 class="fw-bold">04. Fast Delivery</h6>
+                    <p class="text-muted small mb-0">Doorstep delivery across Trichy & India.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Popular Frames Grid -->
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <span class="frzee-badge mb-1 text-uppercase">Trending Memory Gifts</span>
+                <h2 class="fw-bold serif-font mb-0" style="color: var(--frzee-primary);">Popular Frames</h2>
+            </div>
+            <a href="{% url 'shop' %}" class="btn btn-frzee-outline btn-sm">Browse All Catalog</a>
+        </div>
+
+        <div class="row g-4">
+            {% for prod in featured_products %}
+            <div class="col-md-6 col-lg-3">
+                <div class="frzee-card h-100 d-flex flex-column position-relative">
+                    <button type="button" class="wishlist-btn" onclick="toggleWishlist({{ prod.id }}, this)" title="Add to Wishlist">
+                        <i class="fa-regular fa-heart"></i>
+                    </button>
+                    <div class="position-relative overflow-hidden" style="height: 220px;">
+                        <img src="{{ prod.image_url }}" alt="{{ prod.name }}" class="img-fluid w-100 h-100" style="object-fit: cover;">
+                        <span class="position-absolute top-0 start-0 bg-warning text-dark fw-bold small px-2 py-1 m-2 rounded">
+                            <i class="fa-solid fa-star"></i> {{ prod.rating }}
+                        </span>
+                    </div>
+                    <div class="p-3 d-flex flex-column flex-grow-1">
+                        <span class="text-muted small mb-1">{{ prod.category.name }}</span>
+                        <h6 class="fw-bold text-dark mb-2">{{ prod.name }}</h6>
+                        <div class="d-flex align-items-baseline gap-2 mb-3">
+                            <span class="fw-bold fs-5" style="color: var(--frzee-primary);">₹{{ prod.current_price|floatformat:0 }}</span>
+                            {% if prod.discount_price %}
+                            <span class="text-muted text-decoration-line-through small">₹{{ prod.price|floatformat:0 }}</span>
+                            <span class="badge bg-danger small">{{ prod.discount_percent }}% OFF</span>
+                            {% endif %}
+                        </div>
+                        <div class="mt-auto d-grid gap-2">
+                            <a href="{% url 'customize_product' prod.id %}" class="btn btn-frzee-gold btn-sm">
+                                <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Customize
+                            </a>
+                            <a href="{% url 'product_detail' prod.slug %}" class="btn btn-frzee-outline btn-sm">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Customer Reviews -->
+<section class="py-5 bg-white border-top">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="frzee-badge mb-2 text-uppercase">Verified Customer Feedback</span>
+            <h2 class="fw-bold serif-font display-6" style="color: var(--frzee-primary);">What Our Customers Say</h2>
+        </div>
+
+        <div class="row g-4">
+            {% for rev in reviews %}
+            <div class="col-md-4">
+                <div class="p-4 bg-light rounded-4 border h-100 d-flex flex-column">
+                    <div class="text-warning mb-2">
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                    </div>
+                    <p class="text-dark small mb-3 flex-grow-1">"{{ rev.comment }}"</p>
+                    <div class="d-flex align-items-center gap-2 pt-2 border-top">
+                        <div class="bg-danger text-white rounded-circle fw-bold d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+                            {{ rev.customer_name|first }}
+                        </div>
+                        <div>
+                            <div class="fw-bold small text-dark">{{ rev.customer_name }}</div>
+                            <div class="text-muted" style="font-size: 0.75rem;"><i class="fa-solid fa-circle-check text-success"></i> Verified Buyer</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action Banner -->
+<section class="py-5 text-center text-white" style="background: linear-gradient(135deg, #7B1E3A, #581227);">
+    <div class="container py-4">
+        <h2 class="display-5 fw-bold serif-font mb-3 text-warning">Freeze Your Memories.</h2>
+        <p class="lead text-light mb-4">Start customizing your personalized photo frame right now with live canvas preview.</p>
+        <a href="{% url 'customize' %}" class="btn btn-frzee-gold btn-lg px-5 py-3 fs-5">
+            <i class="fa-solid fa-wand-magic-sparkles me-2"></i> Create Your Frame Now
+        </a>
+    </div>
+</section>
+
+{% endblock %}

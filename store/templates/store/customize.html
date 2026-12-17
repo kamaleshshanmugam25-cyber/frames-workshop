@@ -1,0 +1,630 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Customization Studio | Frzee - Sathish Frames Trichy{% endblock %}
+
+{% block extra_head %}
+<style>
+    .studio-panel {
+        background-color: #ffffff;
+        border: 1px solid var(--frzee-border);
+        border-radius: 20px;
+        box-shadow: 0 4px 20px rgba(123, 30, 58, 0.04);
+    }
+    
+    .dropzone-area {
+        border: 2px dashed var(--frzee-primary);
+        border-radius: 14px;
+        background: var(--frzee-pink);
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .dropzone-area:hover {
+        background: rgba(246, 225, 230, 0.8);
+        border-color: var(--frzee-primary-dark);
+    }
+
+    .color-swatch {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: 2px solid #ddd;
+        cursor: pointer;
+        transition: transform 0.25s, border-color 0.25s;
+    }
+
+    .color-swatch:hover, .color-swatch.active {
+        transform: scale(1.2);
+        border-color: var(--frzee-primary);
+        box-shadow: 0 0 12px rgba(123, 30, 58, 0.4);
+    }
+
+    .layout-card {
+        background: #fdfbf7;
+        border: 1px solid var(--frzee-border);
+        border-radius: 12px;
+        padding: 10px;
+        cursor: pointer;
+        transition: all 0.25s ease;
+    }
+
+    .layout-card:hover, .layout-card.active {
+        border-color: var(--frzee-primary);
+        background: var(--frzee-pink);
+        box-shadow: 0 0 15px rgba(123, 30, 58, 0.15);
+    }
+
+    #previewCanvas {
+        max-width: 100%;
+        border-radius: 10px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4 px-lg-5">
+    <!-- Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-2 border-bottom">
+        <div>
+            <span class="frzee-badge mb-1"><i class="fa-solid fa-wand-magic-sparkles me-1 text-warning"></i> Photo Personalization Editor</span>
+            <h2 class="fw-bold serif-font mb-0" style="color: var(--frzee-primary);">Frzee Customization Studio</h2>
+        </div>
+        <div class="mt-2 mt-md-0">
+            <span class="text-muted small">Need assistance?</span>
+            <a href="https://wa.me/919876543210" target="_blank" class="btn btn-outline-success btn-sm ms-2"><i class="fa-brands fa-whatsapp"></i> Chat Support</a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- LEFT PANEL: CUSTOMIZATION CONTROLS -->
+        <div class="col-lg-4 col-xl-3">
+            <div class="studio-panel p-3">
+                <ul class="nav nav-pills nav-justified mb-3 gap-1 bg-light p-1 rounded-3" id="customizerTabs" role="tablist">
+                    <li class="nav-item">
+                        <button class="nav-link active small py-2 fw-bold" id="upload-tab" data-bs-toggle="tab" data-bs-target="#tab-upload">
+                            <i class="fa-solid fa-upload me-1"></i> Photo
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link small py-2 fw-bold" id="text-tab" data-bs-toggle="tab" data-bs-target="#tab-text">
+                            <i class="fa-solid fa-font me-1"></i> Text
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link small py-2 fw-bold" id="layout-tab" data-bs-toggle="tab" data-bs-target="#tab-layout">
+                            <i class="fa-solid fa-shapes me-1"></i> Layout
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link small py-2 fw-bold" id="frame-tab" data-bs-toggle="tab" data-bs-target="#tab-frame">
+                            <i class="fa-solid fa-square-full me-1"></i> Frame
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content" id="customizerTabContent">
+                    <!-- TAB 1: UPLOAD & PHOTO CONTROLS -->
+                    <div class="tab-pane fade show active" id="tab-upload">
+                        <!-- Dropzone -->
+                        <div class="dropzone-area p-4 text-center mb-4" onclick="document.getElementById('photoInput').click()">
+                            <i class="fa-solid fa-cloud-arrow-up display-5 me-1 text-danger mb-2"></i>
+                            <h6 class="fw-bold mb-1" style="color: var(--frzee-primary);">Upload Your Photograph</h6>
+                            <p class="text-muted small mb-2">JPG, JPEG, PNG, WEBP (Max 25MB)</p>
+                            <button type="button" class="btn btn-frzee-primary btn-sm px-3">Choose File</button>
+                            <input type="file" id="photoInput" accept="image/*" class="d-none">
+                        </div>
+
+                        <!-- Image Editing Controls -->
+                        <h6 class="fw-bold small text-uppercase mb-3" style="color: var(--frzee-primary);"><i class="fa-solid fa-sliders me-1"></i> Photo Controls</h6>
+                        
+                        <!-- Zoom Slider -->
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between text-muted small mb-1">
+                                <span>Zoom / Scale</span>
+                                <span id="zoomVal" class="text-dark fw-bold">100%</span>
+                            </div>
+                            <input type="range" class="form-range" id="zoomRange" min="50" max="250" value="100">
+                        </div>
+
+                        <!-- Rotation & Fit Buttons -->
+                        <div class="d-flex gap-2 mb-3">
+                            <button type="button" class="btn btn-frzee-outline btn-sm flex-grow-1" id="rotateBtn">
+                                <i class="fa-solid fa-rotate-right me-1"></i> Rotate 90°
+                            </button>
+                            <button type="button" class="btn btn-frzee-outline btn-sm flex-grow-1" id="fitToggleBtn">
+                                <i class="fa-solid fa-expand me-1"></i> Fit / Fill
+                            </button>
+                        </div>
+
+                        <!-- Color Filters -->
+                        <div class="mb-3">
+                            <label class="form-label text-muted small mb-1">Photo Filter</label>
+                            <select class="form-select form-select-sm" id="filterSelect">
+                                <option value="none">Normal (Original Colors)</option>
+                                <option value="grayscale">Black & White (Monochrome)</option>
+                                <option value="sepia">Vintage Sepia</option>
+                                <option value="warm">Warm Sunshine</option>
+                                <option value="cool">Cool Studio</option>
+                                <option value="contrast">High Contrast</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: TEXT CONTROLS (Section 12 PRD) -->
+                    <div class="tab-pane fade" id="tab-text">
+                        <h6 class="fw-bold small text-uppercase mb-3" style="color: var(--frzee-primary);"><i class="fa-solid fa-pen-nib me-1"></i> Personalized Text Fields</h6>
+
+                        <!-- Name Text -->
+                        <div class="mb-3">
+                            <label class="form-label text-muted small mb-1">Name / Header</label>
+                            <input type="text" class="form-control form-control-sm" id="nameTextInput" placeholder="e.g. Kamalesh ❤️ Sathya" value="Kamalesh ❤️">
+                        </div>
+
+                        <!-- Message Text -->
+                        <div class="mb-3">
+                            <label class="form-label text-muted small mb-1">Personal Message</label>
+                            <input type="text" class="form-control form-control-sm" id="customTextInput" placeholder="e.g. Forever Together" value="Forever Together">
+                        </div>
+
+                        <!-- Date Text -->
+                        <div class="mb-3">
+                            <label class="form-label text-muted small mb-1">Special Date</label>
+                            <input type="text" class="form-control form-control-sm" id="dateTextInput" placeholder="e.g. 25 September 2026" value="25 September 2026">
+                        </div>
+
+                        <!-- Quote Text -->
+                        <div class="mb-3">
+                            <label class="form-label text-muted small mb-1">Quote / Tagline</label>
+                            <input type="text" class="form-control form-control-sm" id="quoteTextInput" placeholder="e.g. Freeze Your Memories." value="Freeze Your Memories.">
+                        </div>
+
+                        <!-- Font Options -->
+                        <div class="mb-3">
+                            <label class="form-label text-muted small mb-1">Typography Font</label>
+                            <select class="form-select form-select-sm" id="fontFamilySelect">
+                                <option value="Playfair Display">Playfair Display (Classic Elegant)</option>
+                                <option value="Poppins">Poppins (Clean Modern)</option>
+                                <option value="Caveat">Caveat (Handwritten Script)</option>
+                                <option value="Cinzel">Cinzel (Royal Traditional)</option>
+                            </select>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label text-muted small mb-1">Font Size</label>
+                                <input type="number" class="form-control form-control-sm" id="fontSizeInput" value="24" min="12" max="60">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label text-muted small mb-1">Text Color</label>
+                                <input type="color" class="form-control form-control-sm form-control-color w-100" id="textColorInput" value="#7B1E3A">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 3: LAYOUT PRESETS -->
+                    <div class="tab-pane fade" id="tab-layout">
+                        <h6 class="fw-bold small text-uppercase mb-3" style="color: var(--frzee-primary);"><i class="fa-solid fa-table-cells me-1"></i> Design Style Layout</h6>
+
+                        <div class="d-flex flex-column gap-2 mb-3">
+                            <div class="layout-card active" data-layout="classic">
+                                <div class="fw-bold small text-dark">Classic Frame Layout</div>
+                                <div class="text-muted" style="font-size: 0.725rem;">Standard full-bleed frame with bottom text banner.</div>
+                            </div>
+
+                            <div class="layout-card" data-layout="polaroid">
+                                <div class="fw-bold small text-dark">Polaroid Vintage Style</div>
+                                <div class="text-muted" style="font-size: 0.725rem;">Retro white Polaroid border with handwritten caption area.</div>
+                            </div>
+
+                            <div class="layout-card" data-layout="spotify">
+                                <div class="fw-bold small text-dark">Spotify Song Wave Style</div>
+                                <div class="text-muted" style="font-size: 0.725rem;">Custom music player waveform & song title layout.</div>
+                            </div>
+
+                            <div class="layout-card" data-layout="heart">
+                                <div class="fw-bold small text-dark">Heart Memory Border</div>
+                                <div class="text-muted" style="font-size: 0.725rem;">Romantic heart accent border overlay.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 4: FRAME SPECS -->
+                    <div class="tab-pane fade" id="tab-frame">
+                        <!-- Frame Material -->
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold text-uppercase mb-2" style="color: var(--frzee-primary);">Frame Material</label>
+                            <div class="d-flex flex-column gap-2">
+                                {% for mat in materials %}
+                                <div class="form-check p-2 bg-light rounded border">
+                                    <input class="form-check-input ms-1" type="radio" name="frame_material" id="mat_{{ mat.id }}" value="{{ mat.name }}" data-price="{{ mat.price_modifier }}" {% if forloop.first %}checked{% endif %}>
+                                    <label class="form-check-label text-dark small ms-2 d-flex justify-content-between w-100 pe-2" for="mat_{{ mat.id }}">
+                                        <span>{{ mat.name }}</span>
+                                        <span class="text-danger">+₹{{ mat.price_modifier|floatformat:0 }}</span>
+                                    </label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Frame Color Swatches -->
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold text-uppercase mb-2" style="color: var(--frzee-primary);">Frame Color</label>
+                            <div class="d-flex flex-wrap gap-3">
+                                {% for col in colors %}
+                                <div class="text-center">
+                                    <div class="color-swatch {% if forloop.first %}active{% endif %}" style="background-color: {{ col.hex_code }};" data-color-name="{{ col.name }}" data-hex="{{ col.hex_code }}"></div>
+                                    <span class="text-muted small mt-1 d-block" style="font-size: 0.65rem;">{{ col.name }}</span>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Frame Sizes -->
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-uppercase mb-2" style="color: var(--frzee-primary);">Frame Dimensions</label>
+                            <select class="form-select form-select-sm" id="sizeSelect">
+                                {% for sz in sizes %}
+                                <option value="{{ sz.name }}" data-base-price="{{ sz.base_price }}" data-w="{{ sz.width_inches }}" data-h="{{ sz.height_inches }}" {% if sz.name == '12 × 18 inch' %}selected{% endif %}>
+                                    {{ sz.name }} — ₹{{ sz.base_price|floatformat:0 }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CENTER PANEL: LIVE 3D CANVAS PREVIEW -->
+        <div class="col-lg-5 col-xl-6 text-center">
+            <div class="studio-panel p-4 h-100 d-flex flex-column align-items-center justify-content-center position-relative">
+                <span class="badge bg-danger position-absolute top-0 start-0 m-3 font-monospace">
+                    <i class="fa-solid fa-eye me-1"></i> Live Real-Time Preview
+                </span>
+
+                <div class="my-auto py-3">
+                    <canvas id="previewCanvas" width="600" height="750"></canvas>
+                </div>
+
+                <div class="text-muted small mt-2">
+                    <i class="fa-solid fa-hand-pointer text-warning me-1"></i> Interactive Real-Time Preview — Changes render automatically.
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT PANEL: PRICING & CHECKOUT -->
+        <div class="col-lg-3">
+            <div class="studio-panel p-4 h-100 d-flex flex-column">
+                <h5 class="fw-bold serif-font mb-3 pb-2 border-bottom" style="color: var(--frzee-primary);">Order Summary</h5>
+
+                <div class="flex-grow-1">
+                    <div class="d-flex justify-content-between text-muted small mb-2">
+                        <span>Base Frame (<span id="summarySize">12 × 18 inch</span>):</span>
+                        <span id="summaryBasePrice" class="fw-bold text-dark">₹999</span>
+                    </div>
+                    <div class="d-flex justify-content-between text-muted small mb-2">
+                        <span>Material Upgrade (<span id="summaryMat">Wooden</span>):</span>
+                        <span id="summaryMatPrice" class="fw-bold text-dark">₹0</span>
+                    </div>
+                    <div class="d-flex justify-content-between text-muted small mb-2">
+                        <span>Photographic Print & UV Guard:</span>
+                        <span class="text-success fw-bold">FREE</span>
+                    </div>
+
+                    <hr class="my-3">
+
+                    <div class="d-flex justify-content-between align-items-baseline mb-4">
+                        <span class="fw-bold fs-5" style="color: var(--frzee-primary);">Total Price:</span>
+                        <span class="display-6 fw-bold font-monospace" style="color: var(--frzee-primary);" id="totalPriceDisplay">₹999</span>
+                    </div>
+
+                    <div class="p-3 bg-light rounded border mb-4 small text-secondary">
+                        <div><i class="fa-solid fa-truck text-danger me-2"></i> Fast Doorstep Delivery</div>
+                        <div><i class="fa-solid fa-shield-halved text-success me-2"></i> Damage-Proof Shipping</div>
+                        <div><i class="fa-solid fa-clock text-info me-2"></i> Production time: 24-48 hours</div>
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="button" id="addToCartStudioBtn" class="btn btn-frzee-gold btn-lg py-3">
+                        <i class="fa-solid fa-cart-shopping me-2"></i> Add Custom Frame to Cart
+                    </button>
+                    <a href="{% url 'shop' %}" class="btn btn-frzee-outline btn-sm py-2">
+                        <i class="fa-solid fa-arrow-left me-1"></i> Back to Catalog
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const canvas = document.getElementById('previewCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // Default Customizer State
+    let userImage = new Image();
+    let imageLoaded = false;
+    let zoomLevel = 1.0;
+    let rotationAngle = 0;
+    let fitMode = 'fill';
+    let selectedFilter = 'none';
+    let frameColorHex = '#7B1E3A';
+    let frameColorName = 'Burgundy Rose';
+    let frameMaterialName = 'Wooden';
+    let frameMaterialPrice = 0;
+    let selectedLayout = 'classic';
+    let currentSizeName = '12 × 18 inch';
+    let basePrice = 999;
+
+    userImage.crossOrigin = "anonymous";
+    userImage.src = "{% if product %}{{ product.image_url }}{% else %}https://images.unsplash.com/photo-1518199266791-5375a83190b7?w=800&auto=format&fit=crop&q=80{% endif %}";
+    userImage.onload = function() {
+        imageLoaded = true;
+        renderCanvas();
+    };
+
+    function renderCanvas() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const borderThick = (selectedLayout === 'polaroid') ? 20 : 36;
+
+        // 1. Draw Frame Border
+        ctx.fillStyle = frameColorHex;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Frame Bevel
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+        ctx.strokeRect(borderThick/2, borderThick/2, canvas.width - borderThick, canvas.height - borderThick);
+
+        // 2. Inner Passepartout Mat
+        const matPadding = (selectedLayout === 'polaroid') ? 16 : 24;
+        const innerX = borderThick + matPadding;
+        const innerY = borderThick + matPadding;
+        const innerWidth = canvas.width - (borderThick + matPadding) * 2;
+        let innerHeight = canvas.height - (borderThick + matPadding) * 2;
+
+        if (selectedLayout === 'polaroid') {
+            innerHeight = canvas.height - (borderThick + matPadding) * 2 - 110;
+        }
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(borderThick, borderThick, canvas.width - borderThick * 2, canvas.height - borderThick * 2);
+
+        // Photo Container
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(innerX, innerY, innerWidth, innerHeight);
+
+        // 3. Draw Photograph
+        if (imageLoaded) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(innerX, innerY, innerWidth, innerHeight);
+            ctx.clip();
+
+            const centerX = innerX + innerWidth / 2;
+            const centerY = innerY + innerHeight / 2;
+            ctx.translate(centerX, centerY);
+            ctx.rotate((rotationAngle * Math.PI) / 180);
+            ctx.scale(zoomLevel, zoomLevel);
+
+            if (selectedFilter === 'grayscale') ctx.filter = 'grayscale(100%)';
+            else if (selectedFilter === 'sepia') ctx.filter = 'sepia(80%)';
+            else if (selectedFilter === 'warm') ctx.filter = 'sepia(30%) brightness(105%) contrast(105%)';
+            else if (selectedFilter === 'cool') ctx.filter = 'hue-rotate(30deg) contrast(110%)';
+            else if (selectedFilter === 'contrast') ctx.filter = 'contrast(140%) brightness(95%)';
+            else ctx.filter = 'none';
+
+            let drawW = innerWidth;
+            let drawH = innerHeight;
+            const imgAspect = userImage.width / userImage.height;
+            const boxAspect = innerWidth / innerHeight;
+
+            if (fitMode === 'fit') {
+                if (imgAspect > boxAspect) drawH = innerWidth / imgAspect;
+                else drawW = innerHeight * imgAspect;
+            } else {
+                if (imgAspect > boxAspect) drawW = innerHeight * imgAspect;
+                else drawH = innerWidth / imgAspect;
+            }
+
+            ctx.drawImage(userImage, -drawW / 2, -drawH / 2, drawW, drawH);
+            ctx.restore();
+        }
+
+        // 4. Text Controls (Name, Message, Date, Quote)
+        const nameText = document.getElementById('nameTextInput').value.trim();
+        const msgText = document.getElementById('customTextInput').value.trim();
+        const dateText = document.getElementById('dateTextInput').value.trim();
+        const quoteText = document.getElementById('quoteTextInput').value.trim();
+
+        ctx.save();
+        const fontFamily = document.getElementById('fontFamilySelect').value;
+        const fontSize = parseInt(document.getElementById('fontSizeInput').value);
+        const textColor = document.getElementById('textColorInput').value;
+
+        if (selectedLayout === 'spotify') {
+            // Spotify Music Wave Overlay
+            ctx.fillStyle = '#111111';
+            ctx.fillRect(innerX, innerY + innerHeight - 90, innerWidth, 90);
+            
+            ctx.fillStyle = '#ffffff';
+            ctx.font = `bold 20px "Poppins", sans-serif`;
+            ctx.fillText(nameText || "Favorite Memory Song", innerX + 20, innerY + innerHeight - 55);
+            ctx.font = `14px "Poppins", sans-serif`;
+            ctx.fillStyle = '#aaaaaa';
+            ctx.fillText(msgText || "Artist Name", innerX + 20, innerY + innerHeight - 32);
+
+            // Draw Sound Wave Bars
+            ctx.fillStyle = '#D4AF37';
+            for (let b = 0; b < 16; b++) {
+                const h = 10 + Math.sin(b) * 18;
+                ctx.fillRect(innerX + innerWidth - 180 + (b * 10), innerY + innerHeight - 45 - h/2, 5, h);
+            }
+        } else if (selectedLayout === 'polaroid') {
+            // Polaroid Bottom Caption
+            ctx.fillStyle = '#222222';
+            ctx.textAlign = 'center';
+            ctx.font = `bold ${fontSize}px "Caveat", cursive`;
+            ctx.fillText(nameText || msgText || "Frzee Memory", innerX + innerWidth / 2, innerY + innerHeight + 45);
+            if (dateText) {
+                ctx.font = `16px "Poppins", sans-serif`;
+                ctx.fillStyle = '#666666';
+                ctx.fillText(dateText, innerX + innerWidth / 2, innerY + innerHeight + 75);
+            }
+        } else {
+            // Classic Banner Text
+            let textY = innerY + innerHeight - 25;
+            if (nameText || msgText) {
+                ctx.fillStyle = 'rgba(123, 30, 58, 0.85)';
+                ctx.fillRect(innerX, textY - fontSize - 10, innerWidth, fontSize + 30);
+                
+                ctx.font = `bold ${fontSize}px "${fontFamily}", serif`;
+                ctx.fillStyle = textColor;
+                ctx.textAlign = 'center';
+                ctx.fillText(nameText || msgText, innerX + innerWidth / 2, textY);
+            }
+        }
+        ctx.restore();
+
+        updatePricing();
+    }
+
+    function updatePricing() {
+        const total = basePrice + frameMaterialPrice;
+        document.getElementById('summarySize').innerText = currentSizeName;
+        document.getElementById('summaryBasePrice').innerText = `₹${basePrice.toFixed(0)}`;
+        document.getElementById('summaryMat').innerText = frameMaterialName;
+        document.getElementById('summaryMatPrice').innerText = `₹${frameMaterialPrice.toFixed(0)}`;
+        document.getElementById('totalPriceDisplay').innerText = `₹${total.toFixed(0)}`;
+    }
+
+    // Photo Input
+    document.getElementById('photoInput').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                userImage = new Image();
+                userImage.onload = function() {
+                    imageLoaded = true;
+                    renderCanvas();
+                };
+                userImage.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    // Zoom & Rotate
+    document.getElementById('zoomRange').addEventListener('input', function(e) {
+        zoomLevel = parseFloat(e.target.value) / 100.0;
+        document.getElementById('zoomVal').innerText = `${e.target.value}%`;
+        renderCanvas();
+    });
+
+    document.getElementById('rotateBtn').addEventListener('click', function() {
+        rotationAngle = (rotationAngle + 90) % 360;
+        renderCanvas();
+    });
+
+    document.getElementById('fitToggleBtn').addEventListener('click', function() {
+        fitMode = (fitMode === 'fill') ? 'fit' : 'fill';
+        renderCanvas();
+    });
+
+    document.getElementById('filterSelect').addEventListener('change', function(e) {
+        selectedFilter = e.target.value;
+        renderCanvas();
+    });
+
+    // Layout Selector
+    document.querySelectorAll('.layout-card').forEach(card => {
+        card.addEventListener('click', function() {
+            document.querySelectorAll('.layout-card').forEach(c => c.classList.remove('active'));
+            this.classList.add('active');
+            selectedLayout = this.getAttribute('data-layout');
+            renderCanvas();
+        });
+    });
+
+    // Frame Swatches
+    document.querySelectorAll('.color-swatch').forEach(swatch => {
+        swatch.addEventListener('click', function() {
+            document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+            this.classList.add('active');
+            frameColorHex = this.getAttribute('data-hex');
+            frameColorName = this.getAttribute('data-color-name');
+            renderCanvas();
+        });
+    });
+
+    // Materials
+    document.querySelectorAll('input[name="frame_material"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            frameMaterialName = this.value;
+            frameMaterialPrice = parseFloat(this.getAttribute('data-price') || 0);
+            renderCanvas();
+        });
+    });
+
+    // Size Select
+    document.getElementById('sizeSelect').addEventListener('change', function() {
+        const opt = this.options[this.selectedIndex];
+        currentSizeName = opt.value;
+        basePrice = parseFloat(opt.getAttribute('data-base-price') || 999);
+        renderCanvas();
+    });
+
+    // Text inputs
+    ['nameTextInput', 'customTextInput', 'dateTextInput', 'quoteTextInput', 'fontFamilySelect', 'fontSizeInput', 'textColorInput'].forEach(id => {
+        document.getElementById(id).addEventListener('input', renderCanvas);
+    });
+
+    // Add to Cart
+    document.getElementById('addToCartStudioBtn').addEventListener('click', function() {
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+        const totalPrice = basePrice + frameMaterialPrice;
+        const nameText = document.getElementById('nameTextInput').value.trim();
+        const msgText = document.getElementById('customTextInput').value.trim();
+        const dateText = document.getElementById('dateTextInput').value.trim();
+
+        fetch("{% url 'api_add_to_cart' %}", {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                name: `Custom ${frameMaterialName} Frame (${frameColorName})`,
+                size: currentSizeName,
+                material: frameMaterialName,
+                color: frameColorName,
+                price: totalPrice,
+                quantity: 1,
+                image_url: dataUrl,
+                customization: {
+                    photo_url: userImage.src,
+                    preview_url: dataUrl,
+                    customer_name_text: nameText,
+                    text_content: msgText,
+                    date_text: dateText,
+                    font_family: document.getElementById('fontFamilySelect').value,
+                    font_size: parseInt(document.getElementById('fontSizeInput').value),
+                    text_color: document.getElementById('textColorInput').value,
+                    crop_data: { zoom: zoomLevel, rotate: rotationAngle, filter: selectedFilter, fit_mode: fitMode, layout: selectedLayout }
+                }
+            })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if(data.success) {
+                window.location.href = "{% url 'cart' %}";
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

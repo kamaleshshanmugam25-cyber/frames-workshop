@@ -1,0 +1,57 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Order Confirmed #{{ order.order_number }} | Frzee - Sathish Frames Trichy{% endblock %}
+
+{% block content %}
+<div class="container py-5 text-center">
+    <div class="max-w-700 mx-auto bg-white p-4 p-md-5 rounded-4 border shadow-sm">
+        <div class="display-3 text-success mb-3">
+            <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <h2 class="fw-bold serif-font mb-2" style="color: var(--frzee-primary);">Order Confirmed Successfully!</h2>
+        <p class="text-secondary mb-4">
+            Thank you for choosing Frzee by Sathish Frames Trichy! Your personalized frame order has been placed.
+        </p>
+
+        <div class="p-3 bg-light rounded border border-warning d-inline-block px-4 mb-4">
+            <span class="text-muted small">Your Frzee Tracking Number:</span>
+            <div class="display-6 font-monospace fw-bold text-danger">#{{ order.order_number }}</div>
+        </div>
+
+        <div class="row g-3 text-start mb-4 p-3 bg-light rounded border">
+            <div class="col-md-6">
+                <div class="text-muted small">Customer Name</div>
+                <div class="fw-bold text-dark">{{ order.full_name }}</div>
+            </div>
+            <div class="col-md-6">
+                <div class="text-muted small">Contact Mobile</div>
+                <div class="fw-bold text-dark">{{ order.phone }}</div>
+            </div>
+            <div class="col-12">
+                <div class="text-muted small">Delivery Address</div>
+                <div class="fw-bold text-dark">{{ order.address }}, {{ order.city }} - {{ order.pincode }}</div>
+            </div>
+            <div class="col-md-6">
+                <div class="text-muted small">Payment Method</div>
+                <span class="badge bg-info text-dark">{{ order.get_payment_method_display }}</span>
+            </div>
+            <div class="col-md-6">
+                <div class="text-muted small">Payment Status</div>
+                <span class="badge bg-success">{{ order.payment_status }}</span>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+            <a href="{% url 'order_tracking' %}?order={{ order.order_number }}" class="btn btn-frzee-primary btn-lg px-4">
+                <i class="fa-solid fa-truck-fast me-2"></i> Track Order Status
+            </a>
+            <a href="{% url 'download_invoice' order.order_number %}" target="_blank" class="btn btn-frzee-gold btn-lg px-4">
+                <i class="fa-solid fa-file-invoice me-2"></i> Print Tax Invoice
+            </a>
+            <a href="{% url 'home' %}" class="btn btn-frzee-outline btn-lg px-4">
+                Return Home
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

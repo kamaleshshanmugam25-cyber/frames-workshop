@@ -1,0 +1,167 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Shopping Cart | Frzee - Sathish Frames Trichy{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+    <h1 class="fw-bold serif-font mb-4" style="color: var(--frzee-primary);"><i class="fa-solid fa-cart-shopping me-2 text-warning"></i> Your Cart</h1>
+
+    {% if cart %}
+    <div class="row g-4">
+        <!-- Cart Items Table -->
+        <div class="col-lg-8">
+            <div class="bg-white p-3 p-md-4 rounded-4 border shadow-sm">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr class="small text-uppercase text-muted border-bottom">
+                                <th scope="col">Frame & Photo Preview</th>
+                                <th scope="col">Specifications</th>
+                                <th scope="col">Qty</th>
+                                <th scope="col">Price</th>
+                                <th scope="col">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in cart %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="rounded overflow-hidden border" style="width: 75px; height: 90px; background: #f5f5f5;">
+                                            <img src="{{ item.image_url }}" alt="{{ item.name }}" class="w-100 h-100" style="object-fit: cover;">
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold text-dark small">{{ item.name }}</div>
+                                            {% if item.customization and item.customization.customer_name_text %}
+                                            <div class="text-danger small">"<i class="fa-solid fa-quote-left me-1"></i>{{ item.customization.customer_name_text }}"</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="small">Size: <span class="fw-bold">{{ item.size }}</span></div>
+                                    <div class="small text-muted">Material: {{ item.material }}</div>
+                                    <div class="small text-muted">Border: {{ item.color }}</div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-secondary fs-6">{{ item.quantity }}</span>
+                                </td>
+                                <td>
+                                    <span class="fw-bold font-monospace fs-6" style="color: var(--frzee-primary);">₹{{ item.price|floatformat:0 }}</span>
+                                </td>
+                                <td>
+                                    <button type="button" class="btn btn-outline-danger btn-sm removeItemBtn" data-index="{{ forloop.counter0 }}">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Summary & Coupon -->
+        <div class="col-lg-4">
+            <!-- Coupon Code -->
+            <div class="bg-white p-4 rounded-4 border shadow-sm mb-4">
+                <h6 class="fw-bold small text-uppercase mb-3" style="color: var(--frzee-primary);"><i class="fa-solid fa-ticket me-1 text-warning"></i> Coupon Code</h6>
+                <div class="input-group mb-2">
+                    <input type="text" id="couponCodeInput" class="form-control text-uppercase" placeholder="Try WELCOME10 or TRICHY100" value="{{ coupon_code }}">
+                    <button class="btn btn-frzee-gold" type="button" id="applyCouponBtn">Apply</button>
+                </div>
+                <div id="couponMsg" class="small"></div>
+            </div>
+
+            <!-- Price Breakdown -->
+            <div class="bg-white p-4 rounded-4 border shadow-sm">
+                <h5 class="fw-bold serif-font mb-3 pb-2 border-bottom" style="color: var(--frzee-primary);">Summary</h5>
+
+                <div class="d-flex justify-content-between text-secondary small mb-2">
+                    <span>Subtotal:</span>
+                    <span class="fw-bold text-dark">₹{{ subtotal|floatformat:2 }}</span>
+                </div>
+                
+                <div class="d-flex justify-content-between text-secondary small mb-2">
+                    <span>Coupon Discount:</span>
+                    <span class="fw-bold text-success">-₹{{ discount|floatformat:2 }}</span>
+                </div>
+
+                <div class="d-flex justify-content-between text-secondary small mb-3">
+                    <span>Delivery Charge:</span>
+                    <span class="fw-bold text-dark">₹{{ shipping|floatformat:2 }}</span>
+                </div>
+
+                <hr class="my-3">
+
+                <div class="d-flex justify-content-between align-items-baseline mb-4">
+                    <span class="fw-bold fs-5" style="color: var(--frzee-primary);">Total Amount:</span>
+                    <span class="display-6 fw-bold font-monospace" style="color: var(--frzee-primary);">₹{{ total|floatformat:2 }}</span>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <a href="{% url 'checkout' %}" class="btn btn-frzee-primary btn-lg py-3">
+                        <i class="fa-solid fa-lock me-2"></i> Proceed to Checkout
+                    </a>
+                    <a href="{% url 'shop' %}" class="btn btn-frzee-outline btn-sm py-2">
+                        <i class="fa-solid fa-arrow-left me-1"></i> Continue Shopping
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="text-center py-5 bg-white rounded-4 border shadow-sm my-4">
+        <i class="fa-solid fa-cart-flatbed display-3 text-muted mb-3"></i>
+        <h3 class="fw-bold" style="color: var(--frzee-primary);">Your Cart is Currently Empty</h3>
+        <p class="text-muted small mb-4">Explore our photo frames or upload your favorite photo in the customizer.</p>
+        <div class="d-flex justify-content-center gap-3">
+            <a href="{% url 'customize' %}" class="btn btn-frzee-primary px-4 py-2"><i class="fa-solid fa-wand-magic-sparkles me-1"></i> Customizer Studio</a>
+            <a href="{% url 'shop' %}" class="btn btn-frzee-outline px-4 py-2"><i class="fa-solid fa-store me-1"></i> Shop Catalog</a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.querySelectorAll('.removeItemBtn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const idx = this.getAttribute('data-index');
+            fetch("{% url 'api_remove_from_cart' %}", {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({index: idx})
+            })
+            .then(res => res.json())
+            .then(data => {
+                if(data.success) window.location.reload();
+            });
+        });
+    });
+
+    document.getElementById('applyCouponBtn')?.addEventListener('click', function() {
+        const code = document.getElementById('couponCodeInput').value;
+        const msgDiv = document.getElementById('couponMsg');
+
+        fetch("{% url 'api_apply_coupon' %}", {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({code: code})
+        })
+        .then(res => res.json())
+        .then(data => {
+            if(data.success) {
+                msgDiv.className = 'text-success mt-2 fw-bold';
+                msgDiv.innerText = data.message;
+                setTimeout(() => window.location.reload(), 800);
+            } else {
+                msgDiv.className = 'text-danger mt-2';
+                msgDiv.innerText = data.message;
+            }
+        });
+    });
+</script>
+{% endblock %}
